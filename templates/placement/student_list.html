@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Registered Students | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Registered Students &amp; Verification</h3>
+    <p class="text-muted mb-0">Inspect student profiles, academic records, resumes, and approve verification</p>
+  </div>
+</div>
+
+<div class="card card-modern mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search</label>
+        <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Roll number, name, or email">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Branch</label>
+        <select name="branch" class="form-select">
+          <option value="">All Branches</option>
+          {% for code, label in branch_choices %}
+            <option value="{{ code }}" {% if branch == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Verification Status</label>
+        <select name="verified" class="form-select">
+          <option value="">All</option>
+          <option value="yes" {% if verified == 'yes' %}selected{% endif %}>Verified</option>
+          <option value="no" {% if verified == 'no' %}selected{% endif %}>Pending</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+        <a href="{% url 'placement:student_list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-modern">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Roll No</th><th>Name</th><th>Branch / Batch</th><th>CGPA</th><th>Backlogs</th><th>Verification</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td class="fw-semibold">{{ s.roll_number }}</td>
+            <td>
+              <div>{{ s.full_name }}</div>
+              <small class="text-muted">{{ s.user.email }}</small>
+            </td>
+            <td>{{ s.branch }} ({{ s.batch_year }})</td>
+            <td>{% if s.academic_detail %}{{ s.academic_detail.cgpa }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
+            <td>{% if s.academic_detail %}{{ s.academic_detail.active_backlogs }}{% else %}-{% endif %}</td>
+            <td>
+              {% if s.is_verified %}
+                <span class="badge badge-soft-success"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+              {% else %}
+                <span class="badge badge-soft-warning">Pending</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'placement:student_detail' s.id %}" class="btn btn-sm btn-primary">View &amp; Verify</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

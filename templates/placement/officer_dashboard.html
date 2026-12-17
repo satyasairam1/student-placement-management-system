@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Placement Officer Dashboard | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Placement Officer Dashboard</h3>
+    <p class="text-muted mb-0">Manage companies, job openings, student verifications, and interview outcomes</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'placement:company_create' %}" class="btn btn-outline-primary"><i class="bi bi-building-add me-1"></i>Add Company</a>
+    <a href="{% url 'placement:job_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Post Job Drive</a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Registered Students</div>
+        <div class="fs-2 fw-bold">{{ total_students }}</div>
+        <small class="text-warning">{{ pending_verifications }} pending verification</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Companies</div>
+        <div class="fs-2 fw-bold text-primary">{{ total_companies }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Active Job Openings</div>
+        <div class="fs-2 fw-bold text-info">{{ total_open_jobs }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Total Applications</div>
+        <div class="fs-2 fw-bold text-secondary">{{ total_applications }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Selected Students</div>
+        <div class="fs-2 fw-bold text-success">{{ selected_students_count }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-bar-chart text-primary me-2"></i>Department-Wise Total vs Placed Students</div>
+      <div class="card-body">
+        <canvas id="officerDeptChart" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-pie-chart text-info me-2"></i>Application Pipeline</div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="officerAppChart" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-modern">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-clock-history text-primary me-2"></i>Recent Student Applications</span>
+    <a href="{% url 'placement:application_list' %}" class="btn btn-sm btn-outline-primary">Manage All Applications</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Student</th><th>Branch / CGPA</th><th>Company &amp; Role</th><th>Status</th><th>Applied</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for app in recent_applications %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ app.student.full_name }}</div>
+              <small class="text-muted">{{ app.student.roll_number }}</small>
+            </td>
+            <td>
+              {{ app.student.branch }} &bull;
+              {% if app.student.academic_detail %}CGPA {{ app.student.academic_detail.cgpa }}{% else %}N/A{% endif %}
+            </td>
+            <td>
+              <div class="fw-semibold">{{ app.job.company.name }}</div>
+              <small class="text-muted">{{ app.job.title }}</small>
+            </td>
+            <td><span class="badge badge-soft-info">{{ app.get_status_display }}</span></td>
+            <td>{{ app.applied_at|date:"M d, Y" }}</td>
+            <td class="text-end">
+              <a href="{% url 'placement:application_update' app.id %}" class="btn btn-sm btn-outline-primary">Update Result</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No job applications submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderSpmsChart('officerDeptChart', {
+    type: 'bar',
+    data: {
+      labels: {{ dept_labels|safe }},
+      datasets: [
+        { label: 'Total Students', data: {{ dept_total|safe }}, backgroundColor: '#93c5fd' },
+        { label: 'Placed Students', data: {{ dept_placed|safe }}, backgroundColor: '#1e3a8a' }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  renderSpmsChart('officerAppChart', {
+    type: 'doughnut',
+    data: {
+      labels: {{ app_status_labels|safe }},
+      datasets: [{
+        data: {{ app_status_values|safe }},
+        backgroundColor: ['#3b82f6', '#0ea5e9', '#f59e0b', '#10b981', '#ef4444']
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+</script>
+{% endblock %}

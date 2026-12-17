@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Administrator Dashboard</h3>
+    <p class="text-muted mb-0">System-wide placement KPIs, user accounts, and institutional analytics</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'accounts:create_officer' %}" class="btn btn-outline-primary"><i class="bi bi-person-plus me-1"></i>Add Officer</a>
+    <a href="{% url 'placement:reports' %}" class="btn btn-primary"><i class="bi bi-file-earmark-bar-graph me-1"></i>Full Reports &amp; Exports</a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Total Students</div>
+        <div class="fs-2 fw-bold">{{ summary.total_students }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Placement Officers</div>
+        <div class="fs-2 fw-bold text-primary">{{ total_officers }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Total Companies</div>
+        <div class="fs-2 fw-bold text-info">{{ summary.total_companies }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Job Postings</div>
+        <div class="fs-2 fw-bold text-secondary">{{ summary.total_jobs }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small fw-semibold">Overall Placement %</div>
+        <div class="fs-2 fw-bold text-success">{{ summary.overall_placement_pct }}%</div>
+        <small class="text-muted">Avg: {{ summary.avg_package_lpa }} LPA | Max: {{ summary.highest_package_lpa }} LPA</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-graph-up text-primary me-2"></i>Department Placement Percentage (%)</div>
+      <div class="card-body">
+        <canvas id="adminDeptPctChart" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-building-check text-success me-2"></i>Selections by Company</div>
+      <div class="card-body">
+        <canvas id="adminCompanyChart" style="max-height: 280px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-modern">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-award text-success me-2"></i>Latest Declared Placement Results</span>
+    <a href="{% url 'placement:export_reports_pdf' %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-pdf me-1"></i>Download PDF Report</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr><th>Student</th><th>Branch</th><th>Company</th><th>Role</th><th>Result</th><th>Package</th></tr>
+      </thead>
+      <tbody>
+        {% for res in recent_results %}
+          <tr>
+            <td class="fw-semibold">{{ res.application.student.full_name }} ({{ res.application.student.roll_number }})</td>
+            <td>{{ res.application.student.branch }}</td>
+            <td>{{ res.application.job.company.name }}</td>
+            <td>{{ res.application.job.title }}</td>
+            <td>
+              <span class="badge {% if res.result_status == 'selected' %}badge-soft-success{% elif res.result_status == 'rejected' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+                {{ res.get_result_status_display }}
+              </span>
+            </td>
+            <td>{% if res.offered_package_lpa %}{{ res.offered_package_lpa }} LPA{% else %}-{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No placement results declared yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderSpmsChart('adminDeptPctChart', {
+    type: 'bar',
+    data: {
+      labels: {{ dept_labels|safe }},
+      datasets: [{
+        label: 'Placement %',
+        data: {{ dept_pcts|safe }},
+        backgroundColor: '#2563eb'
+      }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  renderSpmsChart('adminCompanyChart', {
+    type: 'bar',
+    data: {
+      labels: {{ company_labels|safe }},
+      datasets: [{
+        label: 'Selected Candidates',
+        data: {{ company_selected|safe }},
+        backgroundColor: '#10b981'
+      }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+{% endblock %}

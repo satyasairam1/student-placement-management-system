@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Placement Reports &amp; Analytics | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Placement Reports &amp; Analytics</h3>
+    <p class="text-muted mb-0">Student-wise, company-wise, department-wise statistics &amp; one-click PDF/Excel exports</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'placement:export_reports_pdf' %}" class="btn btn-danger"><i class="bi bi-file-earmark-pdf-fill me-1"></i>Export PDF</a>
+    <a href="{% url 'placement:export_reports_excel' %}" class="btn btn-success"><i class="bi bi-file-earmark-excel-fill me-1"></i>Export Excel</a>
+  </div>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="small text-muted fw-semibold">Overall Placement %</div>
+        <div class="fs-2 fw-bold text-primary">{{ report.summary.overall_placement_pct }}%</div>
+        <small class="text-muted">{{ report.summary.total_placed_students }} / {{ report.summary.total_students }} students placed</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="small text-muted fw-semibold">Average Salary Package</div>
+        <div class="fs-2 fw-bold text-success">{{ report.summary.avg_package_lpa }} LPA</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="small text-muted fw-semibold">Highest Salary Package</div>
+        <div class="fs-2 fw-bold text-warning">{{ report.summary.highest_package_lpa }} LPA</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="card stat-card">
+      <div class="card-body">
+        <div class="small text-muted fw-semibold">Total Applications</div>
+        <div class="fs-2 fw-bold text-info">{{ report.summary.total_applications }}</div>
+        <small class="text-muted">Across {{ report.summary.total_companies }} companies</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header">Department-Wise Placement %</div>
+      <div class="card-body"><canvas id="repDeptChart" style="max-height: 260px;"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header">Selections by Company</div>
+      <div class="card-body"><canvas id="repCompChart" style="max-height: 260px;"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Report Tabs -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#repDept" type="button">Department-Wise</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#repComp" type="button">Company-Wise</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#repStudent" type="button">Student-Wise</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#repResults" type="button">Selected &amp; Rejected</button></li>
+</ul>
+
+<div class="tab-content">
+  <!-- Department Wise -->
+  <div class="tab-pane fade show active" id="repDept">
+    <div class="card card-modern">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Branch</th><th>Department</th><th>Total Students</th><th>Placed</th><th>Placement %</th><th>Avg Package</th><th>Highest Package</th></tr></thead>
+          <tbody>
+            {% for d in report.department_rows %}
+              <tr>
+                <td class="fw-semibold">{{ d.branch_code }}</td>
+                <td>{{ d.branch_name }}</td>
+                <td>{{ d.total_students }}</td>
+                <td>{{ d.placed_students }}</td>
+                <td><span class="badge badge-soft-info">{{ d.placement_percentage }}%</span></td>
+                <td>{{ d.avg_package }} LPA</td>
+                <td>{{ d.highest_package }} LPA</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No department statistics available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Company Wise -->
+  <div class="tab-pane fade" id="repComp">
+    <div class="card card-modern">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Company</th><th>Industry</th><th>Jobs</th><th>Applications</th><th>Selected</th><th>Rejected</th><th>Avg Package</th><th>Highest Package</th></tr></thead>
+          <tbody>
+            {% for c in report.company_rows %}
+              <tr>
+                <td class="fw-semibold">{{ c.company_name }}</td>
+                <td>{{ c.industry }}</td>
+                <td>{{ c.jobs_count }}</td>
+                <td>{{ c.applications_count }}</td>
+                <td><span class="badge badge-soft-success">{{ c.selected_count }}</span></td>
+                <td><span class="badge badge-soft-danger">{{ c.rejected_count }}</span></td>
+                <td>{{ c.avg_package }} LPA</td>
+                <td>{{ c.highest_package }} LPA</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center text-muted py-4">No company records available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Wise -->
+  <div class="tab-pane fade" id="repStudent">
+    <div class="card card-modern">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Student-Wise Placement Status</span>
+        <input type="text" class="form-control form-control-sm w-auto" placeholder="Filter table..." data-table-filter="#studentReportTable">
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="studentReportTable">
+          <thead><tr><th>Roll No</th><th>Name</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th>Apps</th><th>Status</th><th>Placed Company</th><th>Package</th></tr></thead>
+          <tbody>
+            {% for s in report.student_rows %}
+              <tr>
+                <td class="fw-semibold">{{ s.roll_number }}</td>
+                <td>{{ s.full_name }}</td>
+                <td>{{ s.branch_code }}</td>
+                <td>{{ s.cgpa }}</td>
+                <td>{{ s.backlogs }}</td>
+                <td>{{ s.applications_count }}</td>
+                <td>
+                  <span class="badge {% if s.placement_status == 'Placed' %}badge-soft-success{% else %}badge-soft-secondary{% endif %}">{{ s.placement_status }}</span>
+                </td>
+                <td>{{ s.placed_company }}</td>
+                <td>{{ s.package_display }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="9" class="text-center text-muted py-4">No student records available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selected & Rejected -->
+  <div class="tab-pane fade" id="repResults">
+    <div class="card card-modern">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Roll No</th><th>Student</th><th>Branch</th><th>Company</th><th>Role</th><th>Result</th><th>Package</th><th>Round</th></tr></thead>
+          <tbody>
+            {% for r in report.selection_rows %}
+              <tr>
+                <td class="fw-semibold">{{ r.roll_number }}</td>
+                <td>{{ r.student_name }}</td>
+                <td>{{ r.branch }}</td>
+                <td>{{ r.company }}</td>
+                <td>{{ r.job_title }}</td>
+                <td>
+                  <span class="badge {% if r.raw_status == 'selected' %}badge-soft-success{% elif r.raw_status == 'rejected' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">{{ r.result_status }}</span>
+                </td>
+                <td>{{ r.package_lpa }}</td>
+                <td>{{ r.interview_round }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center text-muted py-4">No selection or rejection results declared yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderSpmsChart('repDeptChart', {
+    type: 'bar',
+    data: {
+      labels: {{ dept_labels|safe }},
+      datasets: [{ label: 'Placement %', data: {{ dept_pcts|safe }}, backgroundColor: '#1e3a8a' }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  renderSpmsChart('repCompChart', {
+    type: 'bar',
+    data: {
+      labels: {{ comp_labels|safe }},
+      datasets: [{ label: 'Selected Students', data: {{ comp_selected|safe }}, backgroundColor: '#10b981' }]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+{% endblock %}

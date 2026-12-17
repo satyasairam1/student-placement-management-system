@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}About | Student Placement Management System{% endblock %}
+
+{% block content %}
+<div class="card card-modern p-4 mb-4">
+  <h2 class="fw-bold mb-3">About the Student Placement Management System</h2>
+  <p class="lead text-muted">
+    CampusPlace is a centralized web platform engineered to digitize, automate, and streamline every stage of college campus placements.
+  </p>
+  <hr>
+  <div class="row g-4 mt-1">
+    <div class="col-md-6">
+      <h5 class="fw-bold text-primary"><i class="bi bi-cpu me-2"></i>Automated Eligibility Engine</h5>
+      <p class="text-muted">
+        Instead of manual spreadsheet filtering, placement officers define minimum CGPA, maximum active backlogs, 10th/12th thresholds, and eligible branches for each company drive. The engine evaluates every student in real time and clearly displays <strong>Eligible</strong> or <strong>Not Eligible</strong> along with specific reasons.
+      </p>
+    </div>
+    <div class="col-md-6">
+      <h5 class="fw-bold text-primary"><i class="bi bi-shield-check me-2"></i>Role-Based Security &amp; Data Integrity</h5>
+      <p class="text-muted">
+        Built on Django's authentication framework with PBKDF2 password hashing, strict role-based access decorators, CSRF protection, and validated PDF/DOCX resume uploads stored safely with restricted download access.
+      </p>
+    </div>
+    <div class="col-md-6">
+      <h5 class="fw-bold text-primary"><i class="bi bi-diagram-3 me-2"></i>End-to-End Application Tracking</h5>
+      <p class="text-muted">
+        From initial application submission with an attached resume through shortlisting, interview scheduling, and final offer declaration, students and officers stay synchronized on every status update.
+      </p>
+    </div>
+    <div class="col-md-6">
+      <h5 class="fw-bold text-primary"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Analytics &amp; Instant Exports</h5>
+      <p class="text-muted">
+        Interactive Chart.js visualizations and comprehensive student-wise, company-wise, and department-wise statistics can be exported as formatted <strong>PDF</strong> and multi-sheet <strong>Excel (.xlsx)</strong> reports with one click.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

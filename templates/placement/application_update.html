@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Update Application &amp; Result | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-1">Update Application &amp; Interview Result</h4>
+          <p class="text-muted mb-0">
+            <strong>{{ application.student.full_name }}</strong> ({{ application.student.roll_number }}) &rarr;
+            <strong>{{ application.job.title }}</strong> at {{ application.job.company.name }}
+          </p>
+        </div>
+        <a href="{% url 'placement:application_list' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <hr>
+
+      {% if application.cover_note %}
+        <div class="bg-light rounded p-3 mb-3 small">
+          <strong>Student Cover Note:</strong> {{ application.cover_note }}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Application Stage / Status *</label>
+            {{ form.application_status }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Final Placement Result</label>
+            {{ form.result_status }}
+            <div class="form-text">Selecting "Selected" or "Rejected" updates application status automatically.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Offered Package (LPA)</label>
+            {{ form.offered_package_lpa }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Interview Round</label>
+            {{ form.interview_round }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Interview Date</label>
+            {{ form.interview_date }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Officer / Panel Remarks</label>
+            {{ form.remarks }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-check2-circle me-1"></i>Save Update</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

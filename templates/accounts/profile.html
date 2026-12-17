@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}My Profile, Academics & Resume | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Student Profile &amp; Portfolio</h3>
+    <p class="text-muted mb-0">
+      Roll No: <strong>{{ student.roll_number }}</strong> &bull; {{ student.get_branch_display }} (Batch {{ student.batch_year }})
+    </p>
+  </div>
+  <div>
+    {% if student.is_verified %}
+      <span class="badge badge-soft-success fs-6 px-3 py-2"><i class="bi bi-patch-check-fill me-1"></i>Verified Profile</span>
+    {% else %}
+      <span class="badge badge-soft-warning fs-6 px-3 py-2"><i class="bi bi-hourglass-split me-1"></i>Pending Officer Verification</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if student.verification_notes %}
+  <div class="alert alert-info py-2 small">
+    <strong>Placement Officer Note:</strong> {{ student.verification_notes }}
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Personal Profile -->
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-person-lines-fill text-primary me-2"></i>Personal Information</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_profile">
+          <div class="row g-3">
+            {% for field in profile_form %}
+              <div class="col-md-{% if field.name == 'address' or field.name == 'full_name' %}12{% else %}6{% endif %}">
+                <label class="form-label small fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary mt-3"><i class="bi bi-save me-1"></i>Save Personal Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Information -->
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-mortarboard-fill text-success me-2"></i>Academic Details (Used for Eligibility)</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_academic">
+          {% if academic_form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">{{ academic_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="row g-3">
+            {% for field in academic_form %}
+              <div class="col-md-{% if field.name == 'college_name' or field.name == 'university' %}12{% else %}6{% endif %}">
+                <label class="form-label small fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn btn-success mt-3"><i class="bi bi-check2-circle me-1"></i>Save Academic Details</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills Management -->
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-stars text-warning me-2"></i>Technical &amp; Communication Skills</div>
+      <div class="card-body">
+        <form method="post" class="row g-2 align-items-end mb-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_skill">
+          <div class="col-sm-5">
+            <label class="form-label small fw-semibold">Skill Name</label>
+            {{ skill_form.skill_name }}
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label small fw-semibold">Category</label>
+            {{ skill_form.category }}
+          </div>
+          <div class="col-sm-3">
+            <label class="form-label small fw-semibold">Level</label>
+            {{ skill_form.proficiency }}
+          </div>
+          <div class="col-sm-1">
+            <button type="submit" class="btn btn-primary w-100" title="Add Skill"><i class="bi bi-plus-lg"></i></button>
+          </div>
+        </form>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr><th>Skill</th><th>Category</th><th>Proficiency</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+              {% for skill in skills %}
+                <tr>
+                  <td class="fw-semibold">{{ skill.skill_name }}</td>
+                  <td><span class="badge badge-soft-info">{{ skill.get_category_display }}</span></td>
+                  <td>{{ skill.get_proficiency_display }}</td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'accounts:delete_skill' skill.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No skills added yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resume Management -->
+  <div class="col-lg-6">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Resume Management (PDF / DOCX, max 5 MB)</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="mb-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload_resume">
+          <div class="row g-2">
+            <div class="col-md-5">
+              <label class="form-label small fw-semibold">Resume Title</label>
+              {{ resume_form.title }}
+            </div>
+            <div class="col-md-7">
+              <label class="form-label small fw-semibold">File (.pdf or .docx)</label>
+              {{ resume_form.file }}
+              {% for err in resume_form.file.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12 d-flex justify-content-between align-items-center mt-2">
+              <div class="form-check">
+                {{ resume_form.is_primary }}
+                <label class="form-check-label small" for="{{ resume_form.is_primary.id_for_label }}">Set as Primary Resume</label>
+              </div>
+              <button type="submit" class="btn btn-danger btn-sm px-3"><i class="bi bi-upload me-1"></i>Upload Resume</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="list-group list-group-flush">
+          {% for res in resumes %}
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">
+                  {{ res.title }}
+                  {% if res.is_primary %}<span class="badge badge-soft-success ms-1">Primary</span>{% endif %}
+                </div>
+                <small class="text-muted">{{ res.original_filename }} &bull; {{ res.file_size_kb }} KB &bull; {{ res.uploaded_at|date:"M d, Y" }}</small>
+              </div>
+              <div class="d-flex gap-1">
+                <a href="{% url 'accounts:download_resume' res.id %}" class="btn btn-sm btn-outline-primary" title="Download"><i class="bi bi-download"></i></a>
+                {% if not res.is_primary %}
+                  <form method="post" action="{% url 'accounts:set_primary_resume' res.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-success" title="Make Primary"><i class="bi bi-star"></i></button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:delete_resume' res.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this resume?" title="Delete"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-center text-muted py-3">No resumes uploaded yet. Upload a PDF or DOCX resume to apply for jobs.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Home | Student Placement Management System{% endblock %}
+
+{% block content %}
+<div class="hero-section mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="badge bg-info text-dark mb-3 px-3 py-2 fw-semibold">Centralized Campus Recruitment Portal</span>
+      <h1 class="display-5 fw-bold mb-3">Streamline Campus Placements with Automated Eligibility &amp; Analytics</h1>
+      <p class="lead text-light opacity-75 mb-4">
+        Connecting students, placement officers, and administrators on one unified platform for profile verification, smart eligibility matching, job applications, interview tracking, and exportable placement reports.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        {% if user.is_authenticated %}
+          <a href="{% url 'placement:dashboard_redirect' %}" class="btn btn-info text-dark fw-semibold btn-lg px-4">
+            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+          </a>
+          <a href="{% url 'placement:job_list' %}" class="btn btn-outline-light btn-lg px-4">Browse Open Jobs</a>
+        {% else %}
+          <a href="{% url 'accounts:register' %}" class="btn btn-info text-dark fw-semibold btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Student Registration
+          </a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Portal Login
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center">
+            <div class="fs-2 fw-bold">{{ stats.total_companies }}</div>
+            <div class="small text-light opacity-75">Partner Companies</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center">
+            <div class="fs-2 fw-bold">{{ stats.open_jobs }}</div>
+            <div class="small text-light opacity-75">Active Drives</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center">
+            <div class="fs-2 fw-bold">{{ stats.total_students }}</div>
+            <div class="small text-light opacity-75">Registered Students</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="bg-white bg-opacity-10 rounded-3 p-3 text-center">
+            <div class="fs-2 fw-bold">{{ stats.total_selections }}</div>
+            <div class="small text-light opacity-75">Offers Secured</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card card-modern h-100 p-3">
+      <div class="card-body">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary mb-3"><i class="bi bi-mortarboard"></i></div>
+        <h5 class="fw-bold">For Students</h5>
+        <p class="text-muted mb-0">Build your academic &amp; skills profile, upload PDF/DOCX resumes, view instant eligibility checks, apply for drives, and track interview outcomes in real time.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-modern h-100 p-3">
+      <div class="card-body">
+        <div class="stat-icon bg-success bg-opacity-10 text-success mb-3"><i class="bi bi-person-check"></i></div>
+        <h5 class="fw-bold">For Placement Officers</h5>
+        <p class="text-muted mb-0">Verify student records, onboard companies, publish job drives with granular CGPA/backlog/branch rules, inspect eligible pools, and update interview results.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-modern h-100 p-3">
+      <div class="card-body">
+        <div class="stat-icon bg-info bg-opacity-10 text-info mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+        <h5 class="fw-bold">For Administrators</h5>
+        <p class="text-muted mb-0">Manage student &amp; officer accounts, monitor campus-wide placement percentages and package analytics, and export official PDF &amp; Excel reports.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="fw-bold mb-0">Latest Open Job Drives</h3>
+  {% if user.is_authenticated %}
+    <a href="{% url 'placement:job_list' %}" class="btn btn-sm btn-outline-primary">View All Drives</a>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% for job in open_jobs %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card card-modern h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge badge-soft-info">{{ job.job_type }}</span>
+            <span class="fw-bold text-success">{{ job.package_lpa }} LPA</span>
+          </div>
+          <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+          <div class="text-muted small mb-2"><i class="bi bi-building me-1"></i>{{ job.company.name }} &bull; {{ job.location }}</div>
+          {% if job.eligibility %}
+            <div class="small text-secondary mb-3">
+              Min CGPA: <strong>{{ job.eligibility.min_cgpa }}</strong> |
+              Max Backlogs: <strong>{{ job.eligibility.max_backlogs }}</strong>
+            </div>
+          {% endif %}
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <small class="text-muted">Deadline: {{ job.application_deadline|date:"M d, Y" }}</small>
+            {% if user.is_authenticated %}
+              <a href="{% url 'placement:job_detail' job.id %}" class="btn btn-sm btn-primary">View Details</a>
+            {% else %}
+              <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-outline-primary">Login to Apply</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-light border text-center py-4">No active job postings at the moment. Check back soon!</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

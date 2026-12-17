@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card card-modern p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">{{ title }}</h4>
+        <a href="{% url 'placement:job_list' %}" class="btn btn-sm btn-outline-secondary">Back to Jobs</a>
+      </div>
+      <hr>
+      <form method="post">
+        {% csrf_token %}
+        <h6 class="fw-bold text-primary mb-3">1. Job Posting Details</h6>
+        <div class="row g-3 mb-4">
+          {% for field in job_form %}
+            <div class="col-md-{% if field.name == 'description' %}12{% else %}6{% endif %}">
+              <label class="form-label small fw-semibold">{{ field.label }}</label>
+              {{ field }}
+              {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <h6 class="fw-bold text-success mb-3">2. Automatic Eligibility Criteria</h6>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Minimum CGPA</label>
+            {{ elig_form.min_cgpa }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Max Active Backlogs</label>
+            {{ elig_form.max_backlogs }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Min 10th %</label>
+            {{ elig_form.min_tenth_percentage }}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Min 12th / Diploma %</label>
+            {{ elig_form.min_twelfth_percentage }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Allowed Batch Years</label>
+            {{ elig_form.allowed_batch_years }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Recommended Skills</label>
+            {{ elig_form.required_skills }}
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold d-block">Allowed Branches (leave all unchecked for all branches)</label>
+            <div class="row g-2 bg-light p-3 rounded">
+              {% for checkbox in elig_form.branches %}
+                <div class="col-md-4 col-sm-6">
+                  <div class="form-check">
+                    {{ checkbox.tag }}
+                    <label class="form-check-label small" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              {{ elig_form.require_verified_profile }}
+              <label class="form-check-label small fw-semibold" for="{{ elig_form.require_verified_profile.id_for_label }}">
+                Require Placement Officer Verification before Student can apply
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4 px-4"><i class="bi bi-save me-1"></i>Save Job &amp; Criteria</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

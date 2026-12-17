@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Job Postings | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Job Opportunities</h3>
+    <p class="text-muted mb-0">
+      {% if user.is_student %}
+        Automatic eligibility is checked live against your academic record
+      {% else %}
+        Manage campus job openings, deadlines, and eligibility rules
+      {% endif %}
+    </p>
+  </div>
+  {% if not user.is_student %}
+    <a href="{% url 'placement:job_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Post New Job</a>
+  {% endif %}
+</div>
+
+<div class="card card-modern mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search</label>
+        <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Role, company, or location">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Job Type</label>
+        <select name="job_type" class="form-select">
+          <option value="">All Types</option>
+          {% for val, lbl in job_type_choices %}
+            <option value="{{ val }}" {% if job_type == val %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if user.is_student %}
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Eligibility</label>
+          <select name="eligibility" class="form-select">
+            <option value="">All Open Jobs</option>
+            <option value="eligible" {% if eligibility_filter == 'eligible' %}selected{% endif %}>Eligible Only</option>
+            <option value="ineligible" {% if eligibility_filter == 'ineligible' %}selected{% endif %}>Not Eligible</option>
+          </select>
+        </div>
+      {% else %}
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Status</label>
+          <select name="status" class="form-select">
+            <option value="">All Statuses</option>
+            <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+            <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+            <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+          </select>
+        </div>
+      {% endif %}
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+        <a href="{% url 'placement:job_list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for entry in job_entries %}
+    {% with job=entry.job elig=entry.eligibility_result %}
+    <div class="col-lg-6">
+      <div class="card card-modern h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+              <div class="text-muted small"><i class="bi bi-building me-1"></i>{{ job.company.name }} &bull; {{ job.location }}</div>
+            </div>
+            <div class="text-end">
+              <div class="fw-bold text-success">{{ job.package_lpa }} LPA</div>
+              <span class="badge badge-soft-info">{{ job.job_type }}</span>
+            </div>
+          </div>
+
+          {% if job.eligibility %}
+            <div class="bg-light rounded p-2 small mb-3">
+              <strong>Criteria:</strong>
+              Min CGPA <strong>{{ job.eligibility.min_cgpa }}</strong> |
+              Max Backlogs <strong>{{ job.eligibility.max_backlogs }}</strong> |
+              Branches: <strong>{{ job.eligibility.allowed_branch_labels|join:", " }}</strong>
+            </div>
+          {% endif %}
+
+          {% if user.is_student and elig %}
+            <div class="mb-3">
+              {% if elig.is_eligible %}
+                <span class="badge badge-soft-success px-3 py-2"><i class="bi bi-check-circle-fill me-1"></i>Eligible</span>
+              {% else %}
+                <span class="badge badge-soft-danger px-3 py-2"><i class="bi bi-x-circle-fill me-1"></i>Not Eligible</span>
+                <ul class="small text-danger mt-2 mb-0 ps-3">
+                  {% for r in elig.reasons %}<li>{{ r }}</li>{% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+
+          <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+            <small class="text-muted">
+              Deadline: {{ job.application_deadline|date:"M d, Y" }} &bull; Vacancies: {{ job.vacancies }}
+              {% if not user.is_student %} &bull; Status: <strong>{{ job.get_status_display }}</strong>{% endif %}
+            </small>
+            <div class="d-flex gap-2">
+              {% if entry.already_applied %}
+                <span class="badge badge-soft-info align-self-center">Applied</span>
+              {% endif %}
+              <a href="{% url 'placement:job_detail' job.id %}" class="btn btn-sm btn-primary">View Details</a>
+              {% if not user.is_student %}
+                <a href="{% url 'placement:job_applicants' job.id %}" class="btn btn-sm btn-outline-success">Eligible / Applicants ({{ job.applicants_count }})</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endwith %}
+  {% empty %}
+    <div class="col-12">
+      <div class="alert alert-light border text-center py-4">No job opportunities matched your filters.</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

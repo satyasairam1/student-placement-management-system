@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.full_name }} | Student Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">{{ student.full_name }} ({{ student.roll_number }})</h3>
+    <p class="text-muted mb-0">{{ student.get_branch_display }} &bull; Batch {{ student.batch_year }} &bull; {{ student.user.email }}</p>
+  </div>
+  <a href="{% url 'placement:student_list' %}" class="btn btn-outline-secondary">Back to Students</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card card-modern mb-4">
+      <div class="card-header"><i class="bi bi-mortarboard text-primary me-2"></i>Academic Information</div>
+      <div class="card-body">
+        {% if student.academic_detail %}
+          <div class="row g-3 small">
+            <div class="col-sm-4"><strong>CGPA:</strong> {{ student.academic_detail.cgpa }}</div>
+            <div class="col-sm-4"><strong>10th %:</strong> {{ student.academic_detail.tenth_percentage }}%</div>
+            <div class="col-sm-4"><strong>12th %:</strong> {{ student.academic_detail.twelfth_percentage|default:"-" }}%</div>
+            <div class="col-sm-4"><strong>Diploma %:</strong> {{ student.academic_detail.diploma_percentage|default:"-" }}%</div>
+            <div class="col-sm-4"><strong>Active Backlogs:</strong> {{ student.academic_detail.active_backlogs }}</div>
+            <div class="col-sm-4"><strong>Backlog History:</strong> {{ student.academic_detail.backlog_history }}</div>
+            <div class="col-12"><strong>College:</strong> {{ student.academic_detail.college_name }}</div>
+          </div>
+        {% else %}
+          <div class="text-muted">Student has not submitted academic details yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card card-modern mb-4">
+      <div class="card-header"><i class="bi bi-stars text-warning me-2"></i>Skills &amp; Resumes</div>
+      <div class="card-body">
+        <div class="mb-3">
+          {% for sk in student.skills.all %}
+            <span class="badge badge-soft-info me-1 mb-1 px-2 py-1">{{ sk.skill_name }} ({{ sk.get_proficiency_display }})</span>
+          {% empty %}
+            <span class="text-muted small">No skills listed.</span>
+          {% endfor %}
+        </div>
+        <hr>
+        <h6>Uploaded Resumes</h6>
+        {% for res in student.resumes.all %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+              <strong>{{ res.title }}</strong> {% if res.is_primary %}<span class="badge badge-soft-success">Primary</span>{% endif %}
+              <div class="small text-muted">{{ res.original_filename }} ({{ res.file_size_kb }} KB)</div>
+            </div>
+            <a href="{% url 'accounts:download_resume' res.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download me-1"></i>Download</a>
+          </div>
+        {% empty %}
+          <div class="text-muted small">No resumes uploaded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card card-modern mb-4">
+      <div class="card-header"><i class="bi bi-patch-check text-success me-2"></i>Profile Verification</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-check mb-3">
+            {{ form.is_verified }}
+            <label class="form-check-label fw-semibold" for="{{ form.is_verified.id_for_label }}">
+              Mark Student Profile &amp; Academic Details as Verified
+            </label>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Verification Remarks</label>
+            {{ form.verification_notes }}
+          </div>
+          <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle me-1"></i>Update Verification Status</button>
+        </form>
+        {% if student.verified_by %}
+          <div class="small text-muted mt-3">
+            Last verified by {{ student.verified_by.get_full_name|default:student.verified_by.username }} on {{ student.verified_at|date:"M d, Y H:i" }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card card-modern">
+      <div class="card-header"><i class="bi bi-briefcase text-primary me-2"></i>Applications History</div>
+      <div class="list-group list-group-flush">
+        {% for app in student.applications.all %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ app.job.company.name }}</div>
+              <small class="text-muted">{{ app.job.title }}</small>
+            </div>
+            <span class="badge badge-soft-info">{{ app.get_status_display }}</span>
+          </div>
+        {% empty %}
+          <div class="list-group-item text-muted small">No applications yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

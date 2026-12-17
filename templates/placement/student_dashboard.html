@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Welcome, {{ student.full_name }}</h3>
+    <p class="text-muted mb-0">Roll No: <strong>{{ student.roll_number }}</strong> &bull; {{ student.get_branch_display }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'accounts:student_profile' %}" class="btn btn-outline-primary"><i class="bi bi-person-gear me-1"></i>Update Profile</a>
+    <a href="{% url 'placement:job_list' %}" class="btn btn-primary"><i class="bi bi-search me-1"></i>Browse Jobs</a>
+  </div>
+</div>
+
+{% if not student.has_academic_details or not student.resumes.exists %}
+  <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div>
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Action Required:</strong>
+      {% if not student.has_academic_details %}Add your academic details (CGPA, backlogs, 10th/12th %) for automatic eligibility checks. {% endif %}
+      {% if not student.resumes.exists %}Upload your PDF/DOCX resume to apply for jobs.{% endif %}
+    </div>
+    <a href="{% url 'accounts:student_profile' %}" class="btn btn-sm btn-warning fw-semibold">Complete Profile Now</a>
+  </div>
+{% endif %}
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small fw-semibold">Total Available Jobs</div>
+          <div class="fs-2 fw-bold">{{ total_available_jobs }}</div>
+        </div>
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-briefcase"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small fw-semibold">Eligible Jobs</div>
+          <div class="fs-2 fw-bold text-success">{{ eligible_jobs_count }}</div>
+        </div>
+        <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check2-circle"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small fw-semibold">Applied Jobs</div>
+          <div class="fs-2 fw-bold text-info">{{ applied_jobs_count }}</div>
+        </div>
+        <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-send-check"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted small fw-semibold">Selected Companies</div>
+          <div class="fs-2 fw-bold text-warning">{{ selected_companies_count }}</div>
+        </div>
+        <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-trophy"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card card-modern h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-check-circle text-success me-2"></i>Top Eligible Drives For You</span>
+        <a href="{% url 'placement:job_list' %}?eligibility=eligible" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Company</th><th>Role</th><th>Package</th><th>Deadline</th><th class="text-end">Action</th></tr>
+          </thead>
+          <tbody>
+            {% for job, res in eligible_jobs %}
+              <tr>
+                <td class="fw-semibold">{{ job.company.name }}</td>
+                <td>{{ job.title }}</td>
+                <td><span class="badge badge-soft-success">{{ job.package_lpa }} LPA</span></td>
+                <td>{{ job.application_deadline|date:"M d, Y" }}</td>
+                <td class="text-end">
+                  {% if job.id in applied_job_ids %}
+                    <span class="badge badge-soft-info">Applied</span>
+                  {% else %}
+                    <a href="{% url 'placement:job_detail' job.id %}" class="btn btn-sm btn-primary">Apply</a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No eligible open jobs found. Ensure your academic details are up to date.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card card-modern h-100">
+      <div class="card-header"><i class="bi bi-pie-chart text-primary me-2"></i>Application Status Breakdown</div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="studentAppChart" style="max-height: 260px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card card-modern">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-list-check text-primary me-2"></i>Recent Applications &amp; Placement Results</span>
+        <a href="{% url 'placement:application_list' %}" class="btn btn-sm btn-outline-secondary">Track All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Company</th><th>Role</th><th>Applied On</th><th>Application Status</th><th>Result / Package</th></tr>
+          </thead>
+          <tbody>
+            {% for app in applications %}
+              <tr>
+                <td class="fw-semibold">{{ app.job.company.name }}</td>
+                <td><a href="{% url 'placement:job_detail' app.job.id %}" class="text-decoration-none">{{ app.job.title }}</a></td>
+                <td>{{ app.applied_at|date:"M d, Y" }}</td>
+                <td>
+                  <span class="badge {% if app.status == 'selected' %}badge-soft-success{% elif app.status == 'rejected' %}badge-soft-danger{% elif app.status == 'interview_scheduled' %}badge-soft-warning{% else %}badge-soft-info{% endif %}">
+                    {{ app.get_status_display }}
+                  </span>
+                </td>
+                <td>
+                  {% if app.placement_result %}
+                    <strong>{{ app.placement_result.get_result_status_display }}</strong>
+                    {% if app.placement_result.result_status == 'selected' and app.placement_result.offered_package_lpa %}
+                      ({{ app.placement_result.offered_package_lpa }} LPA)
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">In Progress</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">You have not applied to any companies yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  renderSpmsChart('studentAppChart', {
+    type: 'doughnut',
+    data: {
+      labels: {{ status_chart_labels|safe }},
+      datasets: [{
+        data: {{ status_chart_values|safe }},
+        backgroundColor: ['#3b82f6', '#0ea5e9', '#f59e0b', '#10b981', '#ef4444']
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+</script>
+{% endblock %}

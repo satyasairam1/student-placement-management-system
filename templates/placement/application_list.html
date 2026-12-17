@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Applications &amp; Results | CampusPlace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">
+      {% if user.is_student %}My Applications &amp; Placement Results{% else %}All Student Applications{% endif %}
+    </h3>
+    <p class="text-muted mb-0">Track recruitment pipeline stages, interviews, and official selection results</p>
+  </div>
+</div>
+
+<div class="card card-modern mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      {% if not user.is_student %}
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Search Student / Company / Role</label>
+          <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Roll number, student name, company, or role">
+        </div>
+      {% endif %}
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          {% for val, lbl in status_choices %}
+            <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+        <a href="{% url 'placement:application_list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-modern">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          {% if not user.is_student %}<th>Student</th>{% endif %}
+          <th>Company</th>
+          <th>Job Role</th>
+          <th>Resume</th>
+          <th>Applied On</th>
+          <th>Status</th>
+          <th>Placement Result</th>
+          {% if not user.is_student %}<th class="text-end">Action</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            {% if not user.is_student %}
+              <td>
+                <a href="{% url 'placement:student_detail' app.student.id %}" class="fw-semibold text-decoration-none">{{ app.student.full_name }}</a>
+                <div class="small text-muted">{{ app.student.roll_number }} &bull; {{ app.student.branch }}</div>
+              </td>
+            {% endif %}
+            <td class="fw-semibold">{{ app.job.company.name }}</td>
+            <td><a href="{% url 'placement:job_detail' app.job.id %}" class="text-decoration-none">{{ app.job.title }}</a></td>
+            <td>
+              {% if app.resume %}
+                <a href="{% url 'accounts:download_resume' app.resume.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a>
+              {% else %}-{% endif %}
+            </td>
+            <td>{{ app.applied_at|date:"M d, Y" }}</td>
+            <td>
+              <span class="badge {% if app.status == 'selected' %}badge-soft-success{% elif app.status == 'rejected' %}badge-soft-danger{% elif app.status == 'interview_scheduled' %}badge-soft-warning{% else %}badge-soft-info{% endif %}">
+                {{ app.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if app.placement_result %}
+                <div class="fw-semibold">
+                  {{ app.placement_result.get_result_status_display }}
+                  {% if app.placement_result.offered_package_lpa and app.placement_result.result_status == 'selected' %}
+                    <span class="text-success">({{ app.placement_result.offered_package_lpa }} LPA)</span>
+                  {% endif %}
+                </div>
+                {% if app.placement_result.interview_round %}
+                  <small class="text-muted">Round: {{ app.placement_result.interview_round }}</small>
+                {% endif %}
+              {% else %}
+                <span class="text-muted small">Pending</span>
+              {% endif %}
+            </td>
+            {% if not user.is_student %}
+              <td class="text-end">
+                <a href="{% url 'placement:application_update' app.id %}" class="btn btn-sm btn-primary">Update Status / Result</a>
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

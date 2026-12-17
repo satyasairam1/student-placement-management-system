@@ -1,0 +1,62 @@
+<div class="sidebar-heading">Workspace</div>
+<nav class="nav flex-column mb-3">
+  {% if user.is_admin_role %}
+    <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'placement:admin_dashboard' %}">
+      <i class="bi bi-speedometer2"></i> Admin Dashboard
+    </a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'officer_dashboard' %}active{% endif %}" href="{% url 'placement:officer_dashboard' %}">
+      <i class="bi bi-kanban"></i> Placement Overview
+    </a>
+  {% elif user.is_officer %}
+    <a class="nav-link {% if request.resolver_match.url_name == 'officer_dashboard' %}active{% endif %}" href="{% url 'placement:officer_dashboard' %}">
+      <i class="bi bi-speedometer2"></i> Officer Dashboard
+    </a>
+  {% else %}
+    <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" href="{% url 'placement:student_dashboard' %}">
+      <i class="bi bi-speedometer2"></i> Student Dashboard
+    </a>
+  {% endif %}
+</nav>
+
+{% if user.is_student %}
+  <div class="sidebar-heading">Student Portal</div>
+  <nav class="nav flex-column mb-3">
+    <a class="nav-link {% if request.resolver_match.url_name == 'student_profile' %}active{% endif %}" href="{% url 'accounts:student_profile' %}">
+      <i class="bi bi-person-vcard"></i> Profile, Academics &amp; Resume
+    </a>
+    <a class="nav-link {% if 'job' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:job_list' %}">
+      <i class="bi bi-briefcase"></i> Job Opportunities
+    </a>
+    <a class="nav-link {% if 'application' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:application_list' %}">
+      <i class="bi bi-file-earmark-check"></i> My Applications &amp; Results
+    </a>
+  </nav>
+{% else %}
+  <div class="sidebar-heading">Recruitment</div>
+  <nav class="nav flex-column mb-3">
+    <a class="nav-link {% if 'student' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:student_list' %}">
+      <i class="bi bi-people"></i> Students &amp; Verification
+    </a>
+    <a class="nav-link {% if 'company' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:company_list' %}">
+      <i class="bi bi-building"></i> Companies
+    </a>
+    <a class="nav-link {% if 'job' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:job_list' %}">
+      <i class="bi bi-briefcase"></i> Job Postings &amp; Eligibility
+    </a>
+    <a class="nav-link {% if 'application' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:application_list' %}">
+      <i class="bi bi-clipboard2-check"></i> Applications &amp; Results
+    </a>
+  </nav>
+
+  <div class="sidebar-heading">Analytics &amp; Admin</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if 'report' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'placement:reports' %}">
+      <i class="bi bi-bar-chart-line"></i> Reports &amp; Exports
+    </a>
+    {% if user.is_admin_role %}
+      <a class="nav-link {% if request.resolver_match.url_name == 'manage_users' or request.resolver_match.url_name == 'create_officer' %}active{% endif %}" href="{% url 'accounts:manage_users' %}">
+        <i class="bi bi-shield-lock"></i> Manage Users &amp; Officers
+      </a>
+    {% endif %}
+  </nav>
+{% endif %}
