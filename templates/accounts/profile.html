@@ -61,7 +61,7 @@
           {% endif %}
           <div class="row g-3">
             {% for field in academic_form %}
-              <div class="col-md-{% if field.name == 'college_name' or field.name == 'university' %}12{% else %}6{% endif %}">
+              <div class="col-md-{% if field.name == 'college_name' or field.name == 'university' or field.name == 'btech_qualification' %}12{% else %}6{% endif %}">
                 <label class="form-label small fw-semibold">{{ field.label }}</label>
                 {{ field }}
                 {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}

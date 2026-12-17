@@ -238,3 +238,28 @@ class PlacementSystemTestSuite(TestCase):
         # Unrelated student cannot download Alice's resume
         resp_dl = self.client.get(reverse('accounts:download_resume', args=[self.resume.id]))
         self.assertRedirects(resp_dl, reverse('placement:dashboard_redirect'), fetch_redirect_response=False)
+
+    def test_update_btech_qualification_cgpa_and_percentage(self):
+        self.client.login(username='student_ok', password='StrongPassword123!')
+        resp = self.client.post(
+            reverse('accounts:student_profile'),
+            {
+                'action': 'update_academic',
+                'tenth_percentage': '86.00',
+                'twelfth_percentage': '85.00',
+                'diploma_percentage': '',
+                'btech_qualification': 'B.Tech in Computer Science & Engineering',
+                'cgpa': '8.75',
+                'btech_percentage': '82.50',
+                'active_backlogs': '0',
+                'backlog_history': '0',
+                'graduation_year': '2026',
+                'college_name': 'Institute of Engineering & Technology',
+                'university': 'JNTU',
+            },
+        )
+        self.assertRedirects(resp, reverse('accounts:student_profile'))
+        self.student.academic_detail.refresh_from_db()
+        self.assertEqual(self.student.academic_detail.btech_qualification, 'B.Tech in Computer Science & Engineering')
+        self.assertEqual(str(self.student.academic_detail.cgpa), '8.75')
+        self.assertEqual(str(self.student.academic_detail.btech_percentage), '82.50')

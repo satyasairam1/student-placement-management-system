@@ -181,10 +181,25 @@ class AcademicDetail(models.Model):
         blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
+    btech_qualification = models.CharField(
+        max_length=120,
+        default='B.Tech',
+        blank=True,
+        verbose_name='B.Tech Qualification',
+    )
     cgpa = models.DecimalField(
         max_digits=4,
         decimal_places=2,
         validators=[MinValueValidator(0), MaxValueValidator(10)],
+        verbose_name='B.Tech CGPA',
+    )
+    btech_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        verbose_name='B.Tech Percentage (%)',
     )
     active_backlogs = models.PositiveIntegerField(default=0)
     backlog_history = models.PositiveIntegerField(default=0)

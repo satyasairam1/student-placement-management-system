@@ -17,13 +17,15 @@
       <div class="card-body">
         {% if student.academic_detail %}
           <div class="row g-3 small">
-            <div class="col-sm-4"><strong>CGPA:</strong> {{ student.academic_detail.cgpa }}</div>
+            <div class="col-12"><strong>B.Tech Qualification:</strong> {{ student.academic_detail.btech_qualification|default:"B.Tech" }}</div>
+            <div class="col-sm-4"><strong>B.Tech CGPA:</strong> {{ student.academic_detail.cgpa }}</div>
+            <div class="col-sm-4"><strong>B.Tech %:</strong> {% if student.academic_detail.btech_percentage %}{{ student.academic_detail.btech_percentage }}%{% else %}-{% endif %}</div>
             <div class="col-sm-4"><strong>10th %:</strong> {{ student.academic_detail.tenth_percentage }}%</div>
             <div class="col-sm-4"><strong>12th %:</strong> {{ student.academic_detail.twelfth_percentage|default:"-" }}%</div>
             <div class="col-sm-4"><strong>Diploma %:</strong> {{ student.academic_detail.diploma_percentage|default:"-" }}%</div>
             <div class="col-sm-4"><strong>Active Backlogs:</strong> {{ student.academic_detail.active_backlogs }}</div>
             <div class="col-sm-4"><strong>Backlog History:</strong> {{ student.academic_detail.backlog_history }}</div>
-            <div class="col-12"><strong>College:</strong> {{ student.academic_detail.college_name }}</div>
+            <div class="col-sm-8"><strong>College:</strong> {{ student.academic_detail.college_name }}</div>
           </div>
         {% else %}
           <div class="text-muted">Student has not submitted academic details yet.</div>

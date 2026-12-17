@@ -148,7 +148,7 @@ class StudentProfileForm(StyledFormMixin, forms.ModelForm):
 
 
 class AcademicDetailForm(StyledFormMixin, forms.ModelForm):
-    """Academic performance form for Students."""
+    """Academic performance form for Students including B.Tech CGPA and Percentage."""
 
     class Meta:
         model = AcademicDetail
@@ -156,7 +156,9 @@ class AcademicDetailForm(StyledFormMixin, forms.ModelForm):
             'tenth_percentage',
             'twelfth_percentage',
             'diploma_percentage',
+            'btech_qualification',
             'cgpa',
+            'btech_percentage',
             'active_backlogs',
             'backlog_history',
             'graduation_year',
@@ -167,6 +169,9 @@ class AcademicDetailForm(StyledFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._apply_bootstrap_classes()
+        self.fields['btech_qualification'].widget.attrs['placeholder'] = 'e.g., B.Tech in Computer Science & Engineering'
+        self.fields['cgpa'].widget.attrs['placeholder'] = 'e.g., 8.50'
+        self.fields['btech_percentage'].widget.attrs['placeholder'] = 'e.g., 80.75'
 
 
 class SkillForm(StyledFormMixin, forms.ModelForm):

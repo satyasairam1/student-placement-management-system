@@ -21,8 +21,8 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(AcademicDetail)
 class AcademicDetailAdmin(admin.ModelAdmin):
-    list_display = ('student', 'cgpa', 'tenth_percentage', 'twelfth_percentage', 'active_backlogs')
-    search_fields = ('student__roll_number', 'student__full_name')
+    list_display = ('student', 'btech_qualification', 'cgpa', 'btech_percentage', 'tenth_percentage', 'twelfth_percentage', 'active_backlogs')
+    search_fields = ('student__roll_number', 'student__full_name', 'btech_qualification')
 
 
 @admin.register(Skill)

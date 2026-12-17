@@ -81,16 +81,23 @@ class Command(BaseCommand):
                     'verified_at': timezone.now() if verified else None,
                 },
             )
-            AcademicDetail.objects.get_or_create(
+            btech_pct = round((float(cgpa) - 0.5) * 10, 2)
+            acad, _ = AcademicDetail.objects.get_or_create(
                 student=stu,
                 defaults={
                     'tenth_percentage': tenth,
                     'twelfth_percentage': twelfth,
+                    'btech_qualification': f'B.Tech in {stu.get_branch_display()}',
                     'cgpa': cgpa,
+                    'btech_percentage': f'{btech_pct:.2f}',
                     'active_backlogs': backlogs,
                     'graduation_year': 2026,
                 },
             )
+            if acad.btech_percentage is None:
+                acad.btech_qualification = f'B.Tech in {stu.get_branch_display()}'
+                acad.btech_percentage = f'{btech_pct:.2f}'
+                acad.save(update_fields=['btech_qualification', 'btech_percentage'])
             Skill.objects.get_or_create(student=stu, skill_name='Python', defaults={'category': 'technical', 'proficiency': 'advanced'})
             Skill.objects.get_or_create(student=stu, skill_name='Communication', defaults={'category': 'communication', 'proficiency': 'advanced'})
 
