@@ -1,33 +1,101 @@
-// Student Placement Management System - Dark Theme & Animation Helpers
+// Student Placement Management System - Dual Theme Switcher & Smooth Animations
 
-// Configure Chart.js dark theme defaults
-if (typeof Chart !== 'undefined') {
-  Chart.defaults.color = '#cbd5e1';
-  Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.14)';
-  Chart.defaults.plugins.legend.labels.color = '#cbd5e1';
-  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.95)';
-  Chart.defaults.plugins.tooltip.titleColor = '#f8fafc';
-  Chart.defaults.plugins.tooltip.bodyColor = '#cbd5e1';
-  Chart.defaults.plugins.tooltip.borderColor = 'rgba(56, 189, 248, 0.35)';
-  Chart.defaults.plugins.tooltip.borderWidth = 1;
+window.__spmsCharts = window.__spmsCharts || [];
+
+function getActiveTheme() {
+  return document.documentElement.getAttribute('data-bs-theme') === 'light' ? 'light' : 'dark';
 }
 
+function applyChartTheme(theme) {
+  if (typeof Chart === 'undefined') return;
+  const isLight = theme === 'light';
+  const textColor = isLight ? '#334155' : '#cbd5e1';
+  const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.14)';
+
+  Chart.defaults.color = textColor;
+  Chart.defaults.borderColor = gridColor;
+  Chart.defaults.plugins.legend.labels.color = textColor;
+  Chart.defaults.plugins.tooltip.backgroundColor = isLight ? 'rgba(15, 23, 42, 0.92)' : 'rgba(15, 23, 42, 0.95)';
+  Chart.defaults.plugins.tooltip.titleColor = '#f8fafc';
+  Chart.defaults.plugins.tooltip.bodyColor = '#e2e8f0';
+  Chart.defaults.plugins.tooltip.borderColor = 'rgba(56, 189, 248, 0.35)';
+  Chart.defaults.plugins.tooltip.borderWidth = 1;
+
+  window.__spmsCharts.forEach((chart) => {
+    if (chart.options?.plugins?.legend?.labels) {
+      chart.options.plugins.legend.labels.color = textColor;
+    }
+    if (chart.options?.scales) {
+      Object.values(chart.options.scales).forEach((scale) => {
+        if (scale.ticks) scale.ticks.color = textColor;
+        if (scale.grid) scale.grid.color = gridColor;
+      });
+    }
+    chart.update('none');
+  });
+}
+
+function syncThemeToggleUI(theme, animateIcon = false) {
+  const icon = document.getElementById('themeToggleIcon');
+  const text = document.getElementById('themeToggleText');
+  if (!icon || !text) return;
+
+  if (theme === 'light') {
+    icon.className = 'bi bi-moon-stars-fill theme-toggle-icon';
+    text.textContent = 'Dark';
+  } else {
+    icon.className = 'bi bi-sun-fill theme-toggle-icon text-warning';
+    text.textContent = 'Light';
+  }
+
+  if (animateIcon) {
+    icon.classList.remove('spms-icon-pop');
+    void icon.offsetWidth; // trigger reflow for replay
+    icon.classList.add('spms-icon-pop');
+  }
+}
+
+// Initialize Chart.js theme defaults before inline chart scripts execute
+applyChartTheme(getActiveTheme());
+
 document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.getElementById('themeToggleBtn');
+  syncThemeToggleUI(getActiveTheme(), false);
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-bs-theme', nextTheme);
+      try {
+        localStorage.setItem('spms-theme', nextTheme);
+      } catch (e) {
+        // Ignore storage errors in restricted browsing modes
+      }
+      syncThemeToggleUI(nextTheme, true);
+      applyChartTheme(nextTheme);
+    });
+  }
+
   // Staggered smooth fade-in animation for cards and stat tiles
   const animatedCards = document.querySelectorAll('.stat-card, .card-modern');
   animatedCards.forEach((card, index) => {
     card.classList.add('spms-animate-in');
-    card.style.animationDelay = `${Math.min(index * 55, 380)}ms`;
+    card.style.animationDelay = `${Math.min(index * 55, 385)}ms`;
   });
 
-  // Smooth count-up animation for integer KPI numbers on dashboard cards
+  // Staggered sidebar nav link entrance
+  document.querySelectorAll('.sidebar .nav-link').forEach((link, index) => {
+    link.style.animationDelay = `${Math.min(index * 35, 280)}ms`;
+  });
+
+  // Smooth count-up animation for integer KPI numbers
   document.querySelectorAll('.stat-card .fs-2.fw-bold').forEach((el) => {
     const raw = el.textContent.trim();
     if (!/^\d+$/.test(raw)) return;
     const target = parseInt(raw, 10);
     if (target <= 0) return;
 
-    const duration = 550;
+    const duration = 600;
     const startTime = performance.now();
     const step = (now) => {
       const progress = Math.min((now - startTime) / duration, 1);
@@ -77,12 +145,15 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Helper to render a Chart.js chart cleanly with smooth animation.
+ * Helper to render a Chart.js chart cleanly with smooth animation and theme tracking.
  */
 function renderSpmsChart(canvasId, config) {
   const el = document.getElementById(canvasId);
   if (!el || typeof Chart === 'undefined') return null;
   config.options = config.options || {};
   config.options.animation = config.options.animation || { duration: 750, easing: 'easeOutQuart' };
-  return new Chart(el, config);
+  const chart = new Chart(el, config);
+  window.__spmsCharts.push(chart);
+  applyChartTheme(getActiveTheme());
+  return chart;
 }
