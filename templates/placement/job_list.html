@@ -80,7 +80,7 @@
           </div>
 
           {% if job.eligibility %}
-            <div class="bg-light rounded p-2 small mb-3">
+            <div class="surface-subtle rounded p-2 small mb-3">
               <strong>Criteria:</strong>
               Min CGPA <strong>{{ job.eligibility.min_cgpa }}</strong> |
               Max Backlogs <strong>{{ job.eligibility.max_backlogs }}</strong> |
@@ -122,7 +122,7 @@
     {% endwith %}
   {% empty %}
     <div class="col-12">
-      <div class="alert alert-light border text-center py-4">No job opportunities matched your filters.</div>
+      <div class="alert alert-secondary border text-center py-4">No job opportunities matched your filters.</div>
     </div>
   {% endfor %}
 </div>

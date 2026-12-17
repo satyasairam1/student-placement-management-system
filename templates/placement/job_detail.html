@@ -35,7 +35,7 @@
         <h6 class="fw-bold">Job Description</h6>
         <p class="text-secondary" style="white-space: pre-line;">{{ job.description }}</p>
 
-        <div class="row g-2 bg-light rounded p-3 mt-3 small">
+        <div class="row g-2 surface-subtle rounded p-3 mt-3 small">
           <div class="col-sm-6"><strong>Application Deadline:</strong> {{ job.application_deadline|date:"M d, Y" }}</div>
           <div class="col-sm-6"><strong>Drive Status:</strong> {{ job.get_status_display }}</div>
           <div class="col-sm-6"><strong>Company Industry:</strong> {{ job.company.industry }}</div>
